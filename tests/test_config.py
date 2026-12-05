@@ -20,10 +20,13 @@ class TestConfig:
         assert cfg.printer == "DYMO LabelWriter 450"
         assert cfg.detect_dpi == 200
         assert cfg.print_dpi == 300
+        assert cfg.store_prefix == "SMS"
+        assert cfg.store_cut_guides is True
 
     def test_roundtrip(self, tmp_config):
         cfg = Config(printer="Test Printer", media_size="2.25x4", detect_dpi=150,
-                     print_dpi=400, crop_margin_inches=0.1, copies=3, auto_print=True)
+                     print_dpi=400, crop_margin_inches=0.1, copies=3, auto_print=True,
+                     store_prefix='Shop "A"', store_cut_guides=False)
         cfg.save()
         loaded = Config.load()
         assert loaded.printer == "Test Printer"
@@ -32,6 +35,8 @@ class TestConfig:
         assert loaded.print_dpi == 400
         assert loaded.copies == 3
         assert loaded.auto_print is True
+        assert loaded.store_prefix == 'Shop "A"'
+        assert loaded.store_cut_guides is False
 
     def test_dpi_alias(self, tmp_config):
         cfg = Config()

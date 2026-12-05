@@ -34,6 +34,7 @@ from printpal.printing import PrintLayout, list_printers, print_label
 from printpal.qtui import theme
 from printpal.qtui.layout import LayoutDialog
 from printpal.qtui.settings import SettingsDialog
+from printpal.qtui.store import StoreUseView
 from printpal.qtui.widgets import PreviewCanvas, ThumbTile, make_chip, pil_to_qpixmap
 from printpal.qtui.workers import (
     BatchWorker, DetectWorker, EnqueueWorker, PrintTask, PrintWorker,
@@ -42,7 +43,7 @@ from printpal.qtui.workers import (
 if TYPE_CHECKING:
     from printpal.pipeline import ProcessedLabel
 
-NAV_LABEL, NAV_QUEUE, NAV_HISTORY = 0, 1, 2
+NAV_LABEL, NAV_QUEUE, NAV_HISTORY, NAV_STORE = 0, 1, 2, 3
 
 _SUPPORTED = (".pdf", ".xps", ".oxps", ".png", ".jpg", ".jpeg",
               ".tif", ".tiff", ".bmp", ".gif", ".webp")
@@ -174,6 +175,8 @@ class MainWindow(QWidget):
         self.stack.addWidget(self._build_label_view())
         self.stack.addWidget(self._build_queue_view())
         self.stack.addWidget(self._build_history_view())
+        self.store_view = StoreUseView(self.config, printers=self._printers, print_pool=self.print_pool)
+        self.stack.addWidget(self.store_view)
         body = QWidget()
         bl = QVBoxLayout(body)
         bl.setContentsMargins(20, 12, 20, 12)
@@ -181,6 +184,7 @@ class MainWindow(QWidget):
         root.addWidget(body, 1)
 
         root.addWidget(self._build_statusbar())
+        self.store_view.print_status.connect(self.status.setText)
 
     def _build_header(self) -> QWidget:
         h = QFrame()
@@ -225,7 +229,7 @@ class MainWindow(QWidget):
         lay.setSpacing(6)
         self.nav_group = QButtonGroup(self)
         self.nav_btns = []
-        for i, text in enumerate(("Label", "Queue", "History")):
+        for i, text in enumerate(("Label", "Queue", "History", "Store-Use")):
             b = QPushButton(text); b.setObjectName("NavBtn"); b.setCheckable(True)
             b.clicked.connect(lambda _c, idx=i: self._go(idx))
             self.nav_group.addButton(b, i)
@@ -525,6 +529,7 @@ class MainWindow(QWidget):
 
     def _fill_printers(self, printers: list) -> None:
         self._printers = [p for p in printers if p]
+        self.store_view.set_printers(self._printers)
         shown = list(self._printers)
         if self.config.printer and self.config.printer not in shown:
             shown = [self.config.printer] + shown
@@ -1005,6 +1010,9 @@ class MainWindow(QWidget):
 
     # ------------------------------------------------------------- printing (label view)
     def print_current(self) -> None:
+        if self.stack.currentIndex() == NAV_STORE:
+            self.store_view.print_button.click()
+            return
         if not self.labels or self.label_view.currentIndex() != 1:
             return
         self._print_labels([self.labels[self.selected]])

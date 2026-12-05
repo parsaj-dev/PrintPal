@@ -108,6 +108,8 @@ class Config:
     position: str = DEFAULT_POSITION
     offset_x_in: float = 0.0
     offset_y_in: float = 0.0
+    store_prefix: str = "SMS"
+    store_cut_guides: bool = True
 
     # Backwards-compatible alias: older configs and callers used `dpi` for the
     # detection raster resolution.
@@ -165,6 +167,8 @@ class Config:
             f"position = {_q(self.position)}",
             f"offset_x_in = {float(self.offset_x_in)}",
             f"offset_y_in = {float(self.offset_y_in)}",
+            f"store_prefix = {_q(self.store_prefix)}",
+            f"store_cut_guides = {str(self.store_cut_guides).lower()}",
         ]
         # Write-then-rename so a crash (or a second save racing this one) never
         # leaves a truncated config behind.
@@ -222,4 +226,6 @@ class Config:
             position=str(data.get("position", DEFAULT_POSITION)),
             offset_x_in=_as_float(data.get("offset_x_in", 0.0), 0.0),
             offset_y_in=_as_float(data.get("offset_y_in", 0.0), 0.0),
+            store_prefix=str(data.get("store_prefix", "SMS")),
+            store_cut_guides=_as_bool(data.get("store_cut_guides", True), True),
         ).clamped()

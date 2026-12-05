@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Store-Use date stickers.** Print a thermal label with cut-apart strips for one or two dates. Set the text prefix, preview the sheet, and add optional dashed cut guides.
+
 ## 0.10.0
 
 ### Fixed
