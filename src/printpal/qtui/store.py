@@ -171,8 +171,10 @@ class StoreUseView(QWidget):
         except Exception as exc:
             self._show_status(f"Couldn't read printer page size: {exc}")
         width, height = self._page
-        default_count = min(self.count.maximum(), stickers.sticker_count(height))
-        self.page_hint.setText(f"{width:g} × {height:g} in page → {default_count} strips")
+        usable = stickers.usable_height(height)
+        default_count = min(self.count.maximum(), stickers.sticker_count(usable))
+        note = " (tab left blank)" if usable < height else ""
+        self.page_hint.setText(f"{width:g} × {height:g} in page → {default_count} strips{note}")
         with QSignalBlocker(self.count):
             self.count.setValue(default_count)
         self._count_changed(default_count)
@@ -202,6 +204,7 @@ class StoreUseView(QWidget):
         self.split_label.setText(f"{a} × {date_a} · {b} × {date_b}")
         try:
             image = stickers.render_sheet(self._texts(), *self._page, dpi=60,
+                                          content_h_in=stickers.usable_height(self._page[1]),
                                           cut_guides=self.cut_guides.isChecked())
             pixmap = pil_to_qpixmap(image)
             if pixmap.width() > 300 or pixmap.height() > 320:
@@ -222,6 +225,7 @@ class StoreUseView(QWidget):
             return
         try:
             render = partial(stickers.render_sheet, self._texts(), *self._page, dpi=300,
+                             content_h_in=stickers.usable_height(self._page[1]),
                              cut_guides=self.cut_guides.isChecked())
             task = PrintTask(render=render, printer=printer, copies=self.copies.value())
             worker = PrintWorker([task], partial(printing.print_label, fit_rotate=False))
