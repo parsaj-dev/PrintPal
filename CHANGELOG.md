@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
 
 ### New
-- **Store-Use date stickers.** Print a thermal label with cut-apart strips for one or two dates. Set the text prefix, preview the sheet, and add optional dashed cut guides.
+- **Store-Use tab: date stickers.** Prints one thermal label as strips you cut apart and stick on packages, each reading e.g. "SMS 12/04". The strip count comes from the selected printer's page (23 on a 4x6, 25 on a 4x6.75) and can be changed. Today's date by default, with an optional second date and a slider for how many of each. The text and cut guides are remembered; a live preview shows the sheet.
 
 ## 0.10.0
 
