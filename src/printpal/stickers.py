@@ -8,6 +8,18 @@ from PIL import Image, ImageDraw, ImageFont
 
 STRIP_PITCH_IN = 0.26
 
+# A FedEx doc-tab label is 4 x 6.75 in: a 4x6 label plus a 0.75 in tab. The shop's
+# printer for it shifts everything down by the tab (driver vertical offset), so
+# only the top 6 in of the page lands on the label; the rest would be cut off.
+DOCTAB_PAGE_IN = (6.6, 6.9)
+DOCTAB_LABEL_IN = 6.0
+
+
+def usable_height(page_h_in: float) -> float:
+    """The part of the page, from the top, that stickers may use."""
+    lo, hi = DOCTAB_PAGE_IN
+    return DOCTAB_LABEL_IN if lo <= page_h_in <= hi else page_h_in
+
 
 def sticker_count(page_h_in: float) -> int:
     return max(1, floor(page_h_in / STRIP_PITCH_IN + 1e-6))
@@ -56,10 +68,13 @@ def _fit_text(draw: ImageDraw.ImageDraw, text: str, max_w: float, max_h: float,
 
 
 def render_sheet(texts: list[str], page_w_in: float, page_h_in: float,
-                 dpi: int = 300, cut_guides: bool = True) -> Image.Image:
-    width, height = round(page_w_in * dpi), round(page_h_in * dpi)
-    image = Image.new("L", (width, height), 255)
+                 dpi: int = 300, cut_guides: bool = True,
+                 content_h_in: float | None = None) -> Image.Image:
+    """The whole page; the strips fill its top ``content_h_in`` (default: all)."""
+    width, page_height = round(page_w_in * dpi), round(page_h_in * dpi)
+    image = Image.new("L", (width, page_height), 255)
     image.info["dpi"] = (dpi, dpi)
+    height = page_height if content_h_in is None else min(page_height, round(content_h_in * dpi))
     if not texts or not width or not height:
         return image
 

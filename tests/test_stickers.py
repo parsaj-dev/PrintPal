@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from printpal.stickers import format_date, render_sheet, sticker_count, strip_texts
+from printpal.stickers import format_date, render_sheet, sticker_count, strip_texts, usable_height
 
 DATE_A = date(2026, 12, 4)
 DATE_B = date(2026, 12, 5)
@@ -44,3 +44,15 @@ def test_render_sheet():
         assert guided.crop((0, y, 240, y + 1)).getextrema() == (0, 255)
     for y in (0, 404):
         assert guided.crop((0, y, 240, y + 1)).getextrema() == (255, 255)
+
+
+def test_doctab_page_uses_top_six_inches():
+    assert usable_height(6.75) == 6.0
+    assert usable_height(6.0) == 6.0
+    assert usable_height(8.0) == 8.0
+    assert sticker_count(usable_height(6.75)) == 23
+    img = render_sheet(["SMS 12/04"] * 23, 4, 6.75, dpi=60, content_h_in=6.0)
+    assert img.size == (240, 405)
+    tail = img.crop((0, 361, 240, 405))          # the bottom 0.73 in
+    assert tail.getextrema() == (255, 255)       # left blank
+    assert img.crop((0, 0, 240, 360)).getextrema()[0] < 128
